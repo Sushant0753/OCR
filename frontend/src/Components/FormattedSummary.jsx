@@ -1,50 +1,22 @@
 import React from 'react';
 
-const FormattedSummary = ({ text }) => {
-  const formatText = (text) => {
-    // Split the text into sections by newline characters
-    return text.split('\n').map((section, index) => {
-      let formattedSection = section;
-      
-      // Bold text (between **)
-      formattedSection = formattedSection.replace(
-        /\*\*(.*?)\*\*/g,
-        '<span class="font-bold">$1</span>'
-      );
-      
-      // Italic text (between ***)
-      formattedSection = formattedSection.replace(
-        /\*\*\*(.*?)\*\*\*/g,
-        '<span class="italic">$1</span>'
-      );
-      
-      // Superscript (between <sup></sup>)
-      formattedSection = formattedSection.replace(
-        /<sup>(.*?)<\/sup>/g,
-        '<sup class="text-xs relative -top-1">$1</sup>'
-      );
-      
-      // Subscript (between <sub></sub>)
-      formattedSection = formattedSection.replace(
-        /<sub>(.*?)<\/sub>/g,
-        '<sub class="text-xs relative -bottom-1">$1</sub>'
-      );
-      
-      return (
-        <p
-          key={index}
-          className="mb-4 last:mb-0"
-          dangerouslySetInnerHTML={{ __html: formattedSection }}
-        />
-      );
-    });
-  };
+const summaryMarkup = /(\*\*\*.*?\*\*\*|\*\*.*?\*\*|<sup>.*?<\/sup>|<sub>.*?<\/sub>)/g;
 
-  return (
-    <div className="prose max-w-none">
-      {formatText(text)}
-    </div>
-  );
-};
+const FormattedSummary = ({ text }) => (
+  <div className="prose max-w-none">
+    {text.split('\n').map((line, lineIndex) => (
+      <p key={lineIndex} className="mb-4 last:mb-0">
+        {line.split(summaryMarkup).map((part, partIndex) => {
+          if (partIndex % 2 === 0) return part;
+
+          if (part.startsWith('***')) return <em key={partIndex}>{part.slice(3, -3)}</em>;
+          if (part.startsWith('**')) return <strong key={partIndex}>{part.slice(2, -2)}</strong>;
+          if (part.startsWith('<sup>')) return <sup key={partIndex}>{part.slice(5, -6)}</sup>;
+          return <sub key={partIndex}>{part.slice(5, -6)}</sub>;
+        })}
+      </p>
+    ))}
+  </div>
+);
 
 export default FormattedSummary;
