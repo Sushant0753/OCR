@@ -60,5 +60,6 @@ Open [http://localhost:5173](http://localhost:5173), choose an image, and open t
 
 - **Vercel frontend** uses `frontend` as the project root and embeds `VITE_BACKEND_URL` at build time. Rebuild the frontend after changing this URL.
 - **Render API** uses `backend` as the service root. Set `OCR_SERVICE_URL` to the deployed Flask service’s full `/ocr` URL and set `GEMINI_API_KEY` on the Express service. If `GEMINI_MODEL` is set, use a model available to the key’s project. [Gemini model catalog](https://aistudio.google.com/docs/models)
+- **Vercel previews** can use additional origins configured in `CORS_ALLOWED_ORIGINS` on Render. Enter the exact preview origins as a comma-separated list, including `https://` and omitting paths and trailing slashes.
 - If extracted text appears but the summary fails, check the Express logs for the Gemini status. A `401` or `403` points to credentials or project access, a `404` can indicate an unavailable model, and a `429` indicates a quota or rate limit. [Gemini API troubleshooting](https://ai.google.dev/gemini-api/docs/troubleshooting)
 - If the result says no readable text was found, try a sharper image with clear, high-contrast text.

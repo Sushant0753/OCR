@@ -17,11 +17,17 @@ const PORT = process.env.PORT || 3000;
 const UPLOADS_DIR = './uploads';
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_FILE_TYPES = ['.pdf', '.png', '.jpg', '.jpeg'];
+const extraAllowedOrigins = (process.env.CORS_ALLOWED_ORIGINS || '')
+  .split(',')
+  .map(origin => origin.trim())
+  .filter(Boolean);
 const allowedOrigins = [
   'http://localhost:5173',
   'https://ocr-nfkgczoo6-sushant-kumars-projects-0770a5fb.vercel.app',
   'https://ocr-iota-one.vercel.app',
-  'https://ocr-git-master-sushant-kumars-projects-0770a5fb.vercel.app'
+  'https://ocr-git-master-sushant-kumars-projects-0770a5fb.vercel.app',
+  'https://ocr-qzlb734r4-sushant-kumars-projects-0770a5fb.vercel.app',
+  ...extraAllowedOrigins,
 ];
 
 // URL of Python OCR microservice
