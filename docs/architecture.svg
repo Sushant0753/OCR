@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title description">
+  <title id="title">OCR and summarization architecture</title>
+  <desc id="description">The React app on Vercel uploads an image to Express on Render. Express sends the raw image to the Flask OCR service and sends the extracted text to Gemini. Express returns the summary, extracted text, and annotated image to the browser.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#e7edf4"/>
+    </pattern>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="m0 0 10 5-10 5z" fill="#43546b"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, sans-serif; fill: #142338; }
+      .title { font-size: 33px; font-weight: 750; }
+      .subtitle { font-size: 17px; fill: #43546b; }
+      .group { fill: #fff; stroke: #1673c5; stroke-width: 2; }
+      .chip { font-size: 14px; font-weight: 700; fill: #0d5b9f; }
+      .name { font-size: 21px; font-weight: 720; }
+      .detail { font-size: 16px; fill: #43546b; }
+      .label { font-size: 15px; font-weight: 560; fill: #43546b; }
+      .flow { fill: none; stroke: #43546b; stroke-width: 2; marker-end: url(#arrow); }
+      .icon { fill: none; stroke: #1673c5; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+  <path fill="#f9fbfe" d="M0 0h1200v640H0z"/>
+  <path fill="url(#grid)" d="M0 0h1200v640H0z"/>
+  <text x="40" y="61" class="title">OCR and summarization architecture</text>
+  <text x="40" y="92" class="subtitle">Image upload, text extraction, and document summaries</text>
+
+  <rect x="40" y="162" width="241" height="330" rx="10" class="group"/>
+  <text x="60" y="192" class="chip">VERCEL</text>
+  <rect x="60" y="225" width="48" height="48" rx="10" fill="#e9f4ff"/>
+  <path class="icon" d="M71 237h26v23H71z m0 6h26 m-21-3h1 m3 0h1"/>
+  <text x="60" y="303" class="name">React + Vite</text>
+  <text x="60" y="332" class="detail">Select and upload images</text>
+  <path d="M60 352h201" stroke="#e0e9f4"/>
+  <text x="60" y="382" class="detail">Results in the browser</text>
+  <text x="60" y="410" class="detail">Summary, extracted text,</text>
+  <text x="60" y="435" class="detail">and annotated image</text>
+
+  <rect x="469" y="162" width="243" height="330" rx="10" class="group"/>
+  <text x="489" y="192" class="chip">RENDER</text>
+  <rect x="489" y="225" width="48" height="48" rx="10" fill="#e9f4ff"/>
+  <path class="icon" d="M500 237h26v10h-26z m0 12h26v10h-26z m5-17h1 m-1 12h1 m5-12h10 m-10 12h10"/>
+  <text x="489" y="303" class="name">Node.js + Express</text>
+  <text x="489" y="332" class="detail">Receives POST /upload</text>
+  <path d="M489 352h203" stroke="#e0e9f4"/>
+  <text x="489" y="382" class="detail">Temporarily stores uploads</text>
+  <text x="489" y="409" class="detail">Combines OCR and summary</text>
+  <text x="489" y="435" class="detail">Deletes temporary files</text>
+
+  <rect x="921" y="135" width="239" height="174" rx="10" class="group"/>
+  <text x="941" y="165" class="chip">PYTHON OCR SERVICE</text>
+  <rect x="941" y="183" width="38" height="38" rx="8" fill="#e9f4ff"/>
+  <path class="icon" d="M951 198v-5h5 m8 0h5v5 m0 8v5h-5 m-8 0h-5v-5 m-2-4h22"/>
+  <text x="989" y="208" class="name">Flask</text>
+  <text x="941" y="251" class="detail">OpenCV preprocesses</text>
+  <text x="941" y="277" class="detail">Tesseract reads text</text>
+
+  <rect x="921" y="346" width="239" height="174" rx="10" class="group"/>
+  <text x="941" y="376" class="chip">GOOGLE AI</text>
+  <rect x="941" y="395" width="38" height="38" rx="8" fill="#efeaff"/>
+  <path d="m960 402 3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#6547c1"/>
+  <text x="989" y="420" class="name">Gemini API</text>
+  <text x="941" y="462" class="detail">Summarizes OCR text</text>
+  <text x="941" y="488" class="detail">Model set by Express</text>
+
+  <path class="flow" d="M281 300h184"/>
+  <text x="375" y="287" class="label" text-anchor="middle">Multipart images</text>
+  <path class="flow" d="M469 384H285"/>
+  <text x="375" y="371" class="label" text-anchor="middle">JSON results</text>
+
+  <path class="flow" d="M712 215h205"/>
+  <text x="817" y="202" class="label" text-anchor="middle">POST /ocr · image bytes</text>
+  <path class="flow" d="M921 277H716"/>
+  <text x="817" y="264" class="label" text-anchor="middle">Text + annotated PNG</text>
+
+  <path class="flow" d="M712 407h205"/>
+  <text x="817" y="394" class="label" text-anchor="middle">Extracted text</text>
+  <path class="flow" d="M921 469H716"/>
+  <text x="817" y="456" class="label" text-anchor="middle">Summary text</text>
+
+  <rect x="40" y="550" width="1120" height="58" rx="8" fill="#fff" stroke="#6b7e95" stroke-dasharray="7 5"/>
+  <text x="60" y="585" class="chip">ENVIRONMENT</text>
+  <text x="205" y="585" class="detail">Vite · VITE_BACKEND_URL</text>
+  <text x="469" y="585" class="detail">Express · OCR_SERVICE_URL, GEMINI_API_KEY, GEMINI_MODEL</text>
+</svg>

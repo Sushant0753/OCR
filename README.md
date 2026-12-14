@@ -1,123 +1,64 @@
-# **Enhanced Document Processing System**  
+# OCR and Document Summarization
 
-![Project Demo](https://ocr-iota-one.vercel.app/)  
+Upload document images to extract text, see where Tesseract detected it, and generate a concise summary with Gemini. The app accepts multiple PNG, JPG, or JPEG images per upload, up to 10 MB each. Convert PDF pages to images before uploading because the OCR service decodes images directly.
 
-## **Table of Contents**  
-- [Overview](#overview)  
-- [Features](#features)  
-- [Technologies Used](#technologies-used)  
-- [System Architecture](#system-architecture)  
-- [Installation](#installation)  
-- [Usage](#usage)  
-- [Contributing](#contributing)  
-- [License](#license)  
+[Open the live demo](https://ocr-iota-one.vercel.app/)
 
----
+## Architecture
 
-## **Overview**  
-This project integrates Optical Character Recognition (OCR) with advanced text summarization to provide a seamless document processing solution. With features like image quality feedback, standard output formatting, and an interactive chatbot, the system simplifies text extraction and summarization from diverse document formats.
+![Architecture diagram showing image uploads from React on Vercel to Express on Render, text extraction with Flask and Tesseract, and summarization through Gemini](docs/architecture.svg)
 
----
+1. The [React frontend](frontend/) sends a multipart `POST /upload` request to the [Express API](backend/index.js).
+2. Express temporarily stores each upload and sends its bytes to the [Flask OCR service](backend/python/app.py). OpenCV preprocesses the image, and Tesseract extracts the text and coordinates used to annotate the image.
+3. Express sends the extracted text to Gemini, then returns the text, annotated PNG, and summary to the browser. Express deletes the temporary upload after processing. If Gemini is unavailable, the OCR results still appear alongside a summary status message.
 
-## **Features**  
-- **Accurate OCR with EasyOCR:** Extracts text from images and scanned documents in multiple languages.  
-- **Advanced Summarization with Gemini API:** Converts extracted text into concise, meaningful summaries.  
-- **Image Quality Feedback:** Notifies users of blurry or low-quality images for re-upload.  
-- **Standardized Output Formatting:** Provides consistent, user-friendly document outputs.  
-- **Interactive Chatbot:** Assists users in navigating the system and resolving common issues.  
-- **Data Privacy and Security:** Ensures secure handling of sensitive documents.  
+## Run locally
 
----
+Install Node.js 22 or newer and Docker. Start each service in its own terminal from the repository root.
 
-## **Technologies Used**  
-- **Back-End:**  
-  - Python
-  - NodeJS
-  - ExpressJS
-  - EasyOCR  
-  - Gemini API  
-  - OpenCV  
+### 1. OCR service
 
-- **Front-End:**  
-  - HTML/CSS/JavaScript
-  - ReactJS+Vite 
+```sh
+docker build -t ocr-service backend/python
+docker run --rm -p 5000:5000 ocr-service
+```
 
-- **Frameworks and Tools:**  
-  - Tailwind CSS    
+### 2. Express API
 
----
+Create `backend/.env` and use a key from [Google AI Studio](https://aistudio.google.com/apikey).
 
-## **System Architecture**  
-1. **Input:** Users upload images or scanned documents.  
-2. **Preprocessing:** Images are analyzed and enhanced for quality.  
-3. **OCR Module:** Text is extracted using EasyOCR.  
-4. **Summarization Module:** Extracted text is summarized using the Gemini API.  
-5. **Output:** Results are delivered in standardized formats.  
-6. **Chatbot Integration:** Provides user guidance and a support.
+```dotenv
+OCR_SERVICE_URL=http://127.0.0.1:5000/ocr
+GEMINI_API_KEY=your-key
+```
 
----
+```sh
+cd backend
+npm ci
+npm start
+```
 
-## **Installation**  
-### **Prerequisites**  
-- Python 3.8 or higher  
-- Flask  
-- EasyOCR (`pip install easyocr`)  
-- OpenCV (`pip install opencv-python`)  
-- Botpress (optional for chatbot)  
+The API listens on port `3000` by default. Set `GEMINI_MODEL` to override the default `gemini-3.5-flash-lite`. Keep the API key in the Express environment.
 
-### **Steps**  
-1. Clone the repository:  
-   ```bash  
-   git clone https://github.com/your-username/document-processing-system.git  
-   cd document-processing-system  
-   ```  
-2. Install dependencies:  
-   ```bash  
-   pip install -r requirements.txt  
-   ```  
-3. Set up the Gemini API:  
-   - Obtain an API key from [Gemini API](https://gemini.api.com).  
-   - Add the key to your environment variables or configuration file.  
+### 3. Frontend
 
-4. Run the application:  
-   ```bash  
-   python app.py  
-   ```  
+Create `frontend/.env.local`.
 
-5. Access the application at `http://localhost:5000`.  
+```dotenv
+VITE_BACKEND_URL=http://localhost:3000
+```
 
----
+```sh
+cd frontend
+npm ci
+npm run dev
+```
 
-## **Usage**  
-1. Launch the application and upload your document.  
-2. View extracted text and summaries on the results page.  
-3. Use the chatbot for assistance with any issues or questions.  
-4. Download processed results in standardized formats.  
+Open [http://localhost:5173](http://localhost:5173), choose an image, and open the Results tab after processing.
 
----
+## Deployment and troubleshooting
 
-## **Contributing**  
-Contributions are welcome! To contribute:  
-1. Fork the repository.  
-2. Create a feature branch:  
-   ```bash  
-   git checkout -b feature-name  
-   ```  
-3. Commit your changes:  
-   ```bash  
-   git commit -m "Add new feature"  
-   ```  
-4. Push to the branch:  
-   ```bash  
-   git push origin feature-name  
-   ```  
-5. Submit a pull request.  
-
----
-
-## **License**  
-This project is licensed under the [NA](LICENSE).  
-
----
-
-Feel free to enhance or customize this README further for your GitHub repository!
+- **Vercel frontend** uses `frontend` as the project root and embeds `VITE_BACKEND_URL` at build time. Rebuild the frontend after changing this URL.
+- **Render API** uses `backend` as the service root. Set `OCR_SERVICE_URL` to the deployed Flask service’s full `/ocr` URL and set `GEMINI_API_KEY` on the Express service. If `GEMINI_MODEL` is set, use a model available to the key’s project. [Gemini model catalog](https://aistudio.google.com/docs/models)
+- If extracted text appears but the summary fails, check the Express logs for the Gemini status. A `401` or `403` points to credentials or project access, a `404` can indicate an unavailable model, and a `429` indicates a quota or rate limit. [Gemini API troubleshooting](https://ai.google.dev/gemini-api/docs/troubleshooting)
+- If the result says no readable text was found, try a sharper image with clear, high-contrast text.
